@@ -1,8 +1,8 @@
 [
   {
-    "name": "micro-service-template-crud-aggregate",
-    "src": "frontend/emi/micro-service-template-crud-aggregate",
-    "assets": "frontend/emi/micro-service-template-crud-aggregate/assets/micro-service-template-crud-aggregate",
+    "name": "stats-game-stat-management",
+    "src": "frontend/emi/stats-game-stat-management",
+    "assets": "frontend/emi/stats-game-stat-management/assets/stats-game-stat-management",
     "prebuildCommands": [],
     "environmentVars": {
       "_env": {

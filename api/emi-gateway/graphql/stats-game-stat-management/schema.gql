@@ -1,0 +1,93 @@
+type CommandResponse {
+  "Response code"
+  code: Int
+  "Response message"
+  message: String
+}
+
+type StatsGameStat {
+  "GameStat ID"
+  id: ID!
+  "name"
+  name: String!
+  "organization id"
+  organizationId: String!
+  "GameStat description"
+  description: String
+  "GameStat active flag"
+  active: Boolean!  
+  "object metadata"
+  metadata: StatsGameStatMetadata
+}
+
+type StatsGameStatMetadata {
+    createdBy: String
+		createdAt: BigInt
+		updatedBy: String
+		updatedAt: BigInt
+}
+
+type StatsGameStatListing {
+  "Listing"
+  listing: [StatsGameStat]
+  "query total result count"
+  queryTotalResultCount: Int,  
+}
+
+
+input StatsGameStatFilterInput {
+  "Name"
+  name: String
+  "organization id"
+  organizationId: String!
+  "GameStat active flag"
+  active: Boolean
+}
+
+input StatsGameStatPaginationInput {
+  "Page"
+  page: Int!
+  "Count"
+  count: Int!
+  "query total result count flag"
+  queryTotalResultCount: Boolean
+}
+
+input StatsGameStatSortInput {
+  field: String!,
+  asc: Boolean!,
+}
+
+input StatsGameStatInput {
+  "name"
+  name: String
+  "organization id"
+  organizationId: String!
+  "GameStat description"
+  description: String
+  "GameStat active flag"
+  active: Boolean
+}
+
+
+type Query {
+  "Get GameStats filtered "
+  StatsGameStatListing(filterInput: StatsGameStatFilterInput, paginationInput: StatsGameStatPaginationInput, sortInput: StatsGameStatSortInput): StatsGameStatListing
+  "Get GameStat by its id"
+  StatsGameStat(id: ID!, organizationId: String!): StatsGameStat
+}
+
+type Mutation {
+  "Create a new GameStat"
+  StatsCreateGameStat(input: StatsGameStatInput!): StatsGameStat
+  "Update an GameStat"
+  StatsUpdateGameStat(id: ID!, input: StatsGameStatInput!, merge: Boolean!): StatsGameStat  
+  "Deletes an GameStat"
+  StatsDeleteGameStats(ids: [ID]!): CommandResponse  
+}
+
+
+type Subscription {
+  "This events is triggered when a gameStat updated or deleted"
+  StatsGameStatModified(id: ID!): StatsGameStat
+}
