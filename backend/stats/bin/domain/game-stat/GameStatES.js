@@ -1,10 +1,10 @@
 'use strict'
 
-const { iif } = require("rxjs");
-const { tap } = require('rxjs/operators');
+const { of } = require("rxjs");
+const { tap, mergeMap } = require('rxjs/operators');
 const { ConsoleLogger } = require('@nebulae/backend-node-tools').log;
 
-const GameStatDA = require("./data-access/GameStatDA");
+const { GameStatDA, GameIdDA } = require("./data-access");
 /**
  * Singleton instance
  * @type { GameStatES }
@@ -14,6 +14,7 @@ let instance;
 class GameStatES {
 
     constructor() {
+        this.processedGameIdsMap = {};
     }
 
     /**     
@@ -26,8 +27,8 @@ class GameStatES {
      */
     generateEventProcessorMap() {
         return {
-            'GameStat': {
-                "GameStatModified": { fn: instance.handleGameStatModified$, instance, processOnlyOnSync: true },
+            'Game': {
+                "GameModified": { fn: instance.handleGameModified$, instance, processOnlyOnSync: false },
             }
         }
     };
@@ -37,19 +38,17 @@ class GameStatES {
      * This is just a recovery strategy
      * @param {*} GameStatModifiedEvent GameStat Modified Event
      */
-    handleGameStatModified$({ etv, aid, av, data, user, timestamp }) {
+    handleGameModified$({ etv, aid, av, data, user, timestamp }) {
         const aggregateDataMapper = [
             /*etv=0 mapper*/ () => { throw new Error('etv 0 is not an option') },
             /*etv=1 mapper*/ (eventData) => { return { ...eventData, modType: undefined }; }
         ];
         delete aggregateDataMapper.modType;
         const aggregateData = aggregateDataMapper[etv](data);
-        return iif(
-            () => (data.modType === 'DELETE'),
-            GameStatDA.deleteGameStat$(aid),
-            GameStatDA.updateGameStatFromRecovery$(aid, aggregateData, av)
-        ).pipe(
-            tap(() => ConsoleLogger.i(`GameStatES.handleGameStatModified: ${data.modType}: aid=${aid}, timestamp=${timestamp}`))
+
+        this.processedGameIdsMap[aid] = true;
+        return GameIdDA.insertNewId$(aid).pipe(
+            mergeMap((inserted => inserted ? GameStatDA.appendToBasicStats$(aggregateData) : of({})))
         )
     }
 }

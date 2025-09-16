@@ -2,7 +2,7 @@ import React from 'react';
 import { Redirect } from 'react-router-dom';
 import i18n from './i18n'
 
-const auth = ["GAME_STAT_READ"];
+const auth = ["GAME_READ"];
 
 export const MicroFrontendConfig = {
     settings: {

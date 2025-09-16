@@ -779,7 +779,7 @@
       },
       {
         "id": "f7f49df1-de5c-44af-9269-9815643c4970",
-        "name": "GAME_STAT_READ",
+        "name": "GAME_READ",
         "composite": false,
         "clientRole": false,
         "containerId": "FLEET_DEVICES",

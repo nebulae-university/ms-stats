@@ -12,8 +12,8 @@ const INTERNAL_SERVER_ERROR_CODE = 1;
 const PERMISSION_DENIED_ERROR_CODE = 2;
 const CONTEXT_NAME = "stats";
 
-const READ_ROLES = ["GAME_STAT_READ"];
-const WRITE_ROLES = ["GAME_STAT_WRITE"];
+const READ_ROLES = ["GAME_READ"];
+const WRITE_ROLES = ["GAME_WRITE"];
 
 function getResponseFromBackEnd$(response) {
     return of(response)

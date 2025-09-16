@@ -2,7 +2,7 @@
 
 let mongoDB = undefined;
 const { map, mapTo } = require("rxjs/operators");
-const { of, Observable, defer } = require("rxjs");
+const { tap, Observable, defer } = require("rxjs");
 
 const { CustomError } = require("@nebulae/backend-node-tools").error;
 
@@ -59,7 +59,7 @@ class GameStatDA {
     const collection = mongoDB.db.collection(CollectionName);
     const { page = 0, count = 10 } = pagination;
 
-    const query = this.generateListingQuery(filter);    
+    const query = this.generateListingQuery(filter);
     const projection = { name: 1, active: 1 };
 
     let cursor = collection
@@ -83,7 +83,7 @@ class GameStatDA {
 
   static getGameStatSize$(filter = {}) {
     const collection = mongoDB.db.collection(CollectionName);
-    const query = this.generateListingQuery(filter);    
+    const query = this.generateListingQuery(filter);
     return defer(() => collection.countDocuments(query));
   }
 
@@ -191,6 +191,37 @@ class GameStatDA {
       collection.deleteMany({ _id: { $in: _ids } })
     ).pipe(
       map(({ deletedCount }) => deletedCount > 0)
+    );
+  }
+
+
+  static appendToBasicStats$(game) {
+    const _id = 'basicStats';
+    const collection = mongoDB.db.collection(CollectionName);
+
+    const update = {
+      $setOnInsert: { 
+        name:'Basic Stats',
+        description: 'Basic Stats for all games combined in the organization',
+        active: true,
+        organizationId: game.organizationId,
+        metadata: { createdAt: Date.now() } 
+      },
+      $inc: {total: 1},
+    };
+
+
+    return defer(() =>
+      collection.findOneAndUpdate(
+        { _id },
+        update,
+        {
+          returnOriginal: false,
+          upsert: true
+        }
+      )
+    ).pipe(
+      map(result => result && result.value ? { ...result.value, id: result.value._id } : undefined)
     );
   }
 

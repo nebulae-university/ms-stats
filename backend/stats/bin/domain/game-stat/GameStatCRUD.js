@@ -14,7 +14,7 @@ const broker = brokerFactory();
 const eventSourcing = require("../../tools/event-sourcing").eventSourcing;
 const GameStatDA = require("./data-access/GameStatDA");
 
-const READ_ROLES = ["GAME_STAT_READ"];
+const READ_ROLES = ["GAME_READ"];
 const WRITE_ROLES = ["GAME_STAT_WRITE"];
 const REQUIRED_ATTRIBUTES = [];
 const MATERIALIZED_VIEW_TOPIC = "emi-gateway-materialized-view-updates";
@@ -77,6 +77,7 @@ class GameStatCRUD {
   getGameStat$({ args }, authToken) {
     const { id, organizationId } = args;
     return GameStatDA.getGameStat$(id, organizationId).pipe(
+      map(res => ({ ...res, description: res.description + '; total='+res.total  })),
       mergeMap(rawResponse => CqrsResponseHelper.buildSuccessResponse$(rawResponse)),
       catchError(err => iif(() => err.name === 'MongoTimeoutError', throwError(err), CqrsResponseHelper.handleError$(err)))
     );
